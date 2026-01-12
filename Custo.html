@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Gastos Pessoais</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            color: #4b6cb7;
+        }
+        
+        .saldo {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        .saldo h2 {
+            color: white;
+            border-bottom-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .saldo h2 i {
+            color: white;
+        }
+        
+        .valor {
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4b6cb7;
+        }
+        
+        .btn {
+            background-color: #4b6cb7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #3a559f;
+        }
+        
+        .btn-success {
+            background-color: #00b09b;
+        }
+        
+        .btn-success:hover {
+            background-color: #009688;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .pago {
+            color: #00b09b;
+            font-weight: 600;
+        }
+        
+        .pendente {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pago {
+            background-color: rgba(0, 176, 155, 0.1);
+            color: #00b09b;
+        }
+        
+        .status-pendente {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .acoes {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-icon {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .total-row {
+            font-weight: 700;
+            background-color: #f8f9fa;
+        }
+        
+        .categorias {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .categoria {
+            background-color: #eef2ff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .categoria i {
+            color: #4b6cb7;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .valor {
+                font-size: 2.2rem;
+            }
+            
+            table {
+                font-size: 0.9rem;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+            
+            .acoes {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-wallet"></i> Controle de Gastos Pessoais</h1>
+            <p class="subtitle">Registre sua renda, adicione despesas e acompanhe o que já foi pago e o que está pendente</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card saldo">
+                <h2><i class="fas fa-chart-line"></i> Resumo Financeiro</h2>
+                <div class="valor" id="saldo-atual">R$ 0,00</div>
+                <p>Renda mensal: <span id="renda-mensal">R$ 0,00</span></p>
+                <p>Despesas totais: <span id="despesas-totais">R$ 0,00</span></p>
+                <p>Despesas pendentes: <span id="despesas-pendentes">R$ 0,00</span></p>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-money-check-alt"></i> Registrar Renda</h2>
+                <div class="form-group">
+                    <label for="renda">Valor da Renda Mensal</label>
+                    <input type="number" id="renda" placeholder="Ex: 3500.00" step="0.01" min="0">
+                </div>
+                <button class="btn" id="btn-adicionar-renda">
+                    <i class="fas fa-plus-circle"></i> Adicionar Renda
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-plus-circle"></i> Nova Despesa</h2>
+                <div class="form-group">
+                    <label for="nome-despesa">Nome da Despesa</label>
+                    <input type="text" id="nome-despesa" placeholder="Ex: Aluguel, Supermercado">
+                </div>
+                <div class="form-group">
+                    <label for="valor-despesa">Valor</label>
+                    <input type="number" id="valor-despesa" placeholder="Ex: 1250.00" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria">
+                        <option value="Moradia">Moradia</option>
+                        <option value="Alimentação">Alimentação</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Saúde">Saúde</option>
+                        <option value="Educação">Educação</option>
+                        <option value="Lazer">Lazer</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" id="btn-adicionar-despesa">
+                    <i class="fas fa-save"></i> Adicionar Despesa
+                </button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-list-alt"></i> Despesas do Mês</h2>
+            
+            <div class="categorias">
+                <div class="categoria"><i class="fas fa-home"></i> Moradia</div>
+                <div class="categoria"><i class="fas fa-utensils"></i> Alimentação</div>
+                <div class="categoria"><i class="fas fa-bus"></i> Transporte</div>
+                <div class="categoria"><i class="fas fa-heartbeat"></i> Saúde</div>
+                <div class="categoria"><i class="fas fa-graduation-cap"></i> Educação</div>
+                <div class="categoria"><i class="fas fa-film"></i> Lazer</div>
+                <div class="categoria"><i class="fas fa-ellipsis-h"></i> Outros</div>
+            </div>
+            
+            <table id="tabela-despesas">
+                <thead>
+                    <tr>
+                        <th>Despesa</th>
+                        <th>Categoria</th>
+                        <th>Valor</th>
+                        <th>Status</th>
+                        <th>Data de Vencimento</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela">
+                    <!-- As despesas serão inseridas aqui via JavaScript -->
+                    <tr id="sem-despesas">
+                        <td colspan="6" style="text-align: center; color: #7f8c8d;">Nenhuma despesa cadastrada ainda.</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="2">Total</td>
+                        <td id="total-valor">R$ 0,00</td>
+                        <td colspan="3">
+                            <span class="pago" id="total-pago">Pago: R$ 0,00</span> | 
+                            <span class="pendente" id="total-pendente">Pendente: R$ 0,00</span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <footer>
+            <p>Aplicativo de Controle de Gastos Pessoais &copy; 2023 | Use este aplicativo para registrar sua renda e despesas, acompanhando o que já foi pago e o que ainda está pendente.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dados iniciais do aplicativo
+        let dados = {
+            renda: 0,
+            despesas: []
+        };
+
+        // Carregar dados do localStorage se existirem
+        document.addEventListener('DOMContentLoaded', function() {
+            const dadosSalvos = localStorage.getItem('controleGastos');
+            if (dadosSalvos) {
+                dados = JSON.parse(dadosSalvos);
+                atualizarResumo();
+                renderizarDespesas();
+            }
+        });
+
+        // Elementos do DOM
+        const rendaInput = document.getElementById('renda');
+        const btnAdicionarRenda = document.getElementById('btn-adicionar-renda');
+        const nomeDespesaInput = document.getElementById('nome-despesa');
+        const valorDespesaInput = document.getElementById('valor-despesa');
+        const categoriaSelect = document.getElementById('categoria');
+        const btnAdicionarDespesa = document.getElementById('btn-adicionar-despesa');
+        const corpoTabela = document.getElementById('corpo-tabela');
+        const semDespesas = document.getElementById('sem-despesas');
+
+        // Adicionar renda
+        btnAdicionarRenda.addEventListener('click', function() {
+            const rendaValor = parseFloat(rendaInput.value);
+            
+            if (rendaValor && rendaValor > 0) {
+                dados.renda = rendaValor;
+                salvarDados();
+                atualizarResumo();
+                rendaInput.value = '';
+                
+                // Feedback visual
+                btnAdicionarRenda.innerHTML = '<i class="fas fa-check"></i> Renda Adicionada!';
+                btnAdicionarRenda.style.backgroundColor = '#00b09b';
+                setTimeout(() => {
+                    btnAdicionarRenda.innerHTML = '<i class="fas fa-plus-circle"></i> Adicionar Renda';
+                    btnAdicionarRenda.style.backgroundColor = '';
+                }, 2000);
+            } else {
+                alert('Por favor, insira um valor válido para a renda.');
+            }
+        });
+
+        // Adicionar despesa
+        btnAdicionarDespesa.addEventListener('click', function() {
+            const nome = nomeDespesaInput.value.trim();
+            const valor = parseFloat(valorDespesaInput.value);
+            const categoria = categoriaSelect.value;
+            
+            if (nome && valor && valor > 0) {
+                // Criar nova despesa
+                const novaDespesa = {
+                    id: Date.now(), // ID único baseado no timestamp
+                    nome: nome,
+                    valor: valor,
+                    categoria: categoria,
+                    pago: false,
+                    dataCriacao: new Date().toISOString().split('T')[0],
+                    dataVencimento: calcularDataVencimento()
+                };
+                
+                dados.despesas.push(novaDespesa);
+                salvarDados();
+                renderizarDespesas();
+                atualizarResumo();
+                
+                // Limpar formulário
+                nomeDespesaInput.value = '';
+                valorDespesaInput.value = '';
+                categoriaSelect.value = 'Moradia';
+                
+                // Feedback visual
+                btnAdicionarDespesa.innerHTML = '<i class="fas fa-check"></i> Despesa Adicionada!';
+                setTimeout(() => {
+                    btnAdicionarDespesa.innerHTML = '<i class="fas fa-save"></i> Adicionar Despesa';
+                }, 2000);
+            } else {
+                alert('Por favor, preencha todos os campos com valores válidos.');
+            }
+        });
+
+        // Função para calcular data de vencimento (15 dias a partir de hoje)
+        function calcularDataVencimento() {
+            const data = new Date();
+            data.setDate(data.getDate() + 15);
+            return data.toISOString().split('T')[0];
+        }
+
+        // Renderizar despesas na tabela
+        function renderizarDespesas() {
+            // Limpar tabela
+            corpoTabela.innerHTML = '';
+            
+            if (dados.despesas.length === 0) {
+                corpoTabela.appendChild(semDespesas);
+                return;
+            }
+            
+            // Ordenar despesas: pendentes primeiro, depois pagas
+            const despesasOrdenadas = [...dados.despesas].sort((a, b) => {
+                if (a.pago === b.pago) return 0;
+                return a.pago ? 1 : -1;
+            });
+            
+            // Adicionar cada despesa à tabela
+            despesasOrdenadas.forEach(despesa => {
+                const tr = document.createElement('tr');
+                
+                // Determinar classe com base no status
+                if (despesa.pago) {
+                    tr.classList.add('pago-linha');
+                }
+                
+                tr.innerHTML = `
+                    <td>${despesa.nome}</td>
+                    <td>${despesa.categoria}</td>
+                    <td>R$ ${despesa.valor.toFixed(2)}</td>
+                    <td>
+                        <span class="status-badge ${despesa.pago ? 'status-pago' : 'status-pendente'}">
+                            ${despesa.pago ? 'Pago' : 'Pendente'}
+                        </span>
+                    </td>
+                    <td>${formatarData(despesa.dataVencimento)}</td>
+                    <td class="acoes">
+                        <button class="btn btn-icon ${despesa.pago ? 'btn-danger' : 'btn-success'}" onclick="alternarStatus(${despesa.id})">
+                            <i class="fas fa-${despesa.pago ? 'times' : 'check'}"></i>
+                            ${despesa.pago ? 'Marcar Pendente' : 'Marcar Pago'}
+                        </button>
+                        <button class="btn btn-danger btn-icon" onclick="removerDespesa(${despesa.id})">
+                            <i class="fas fa-trash"></i> Remover
+                        </button>
+                    </td>
+                `;
+                
+                corpoTabela.appendChild(tr);
+            });
+            
+            // Atualizar totais
+            atualizarTotaisTabela();
+        }
+
+        // Alternar status de pagamento (pago/pendente)
+        function alternarStatus(id) {
+            const despesa = dados.despesas.find(d => d.id === id);
+            if (despesa) {
+                despesa.pago = !despesa.pago;
+                salvarDados();
+                renderizarDespesas();
+                atualizarResumo();
+            }
+        }
+
+        // Remover despesa
+        function removerDespesa(id) {
+            if (confirm('Tem certeza que deseja remover esta despesa?')) {
+                dados.despesas = dados.despesas.filter(d => d.id !== id);
+                salvarDados();
+                renderizarDespesas();
+                atualizarResumo();
+            }
+        }
+
+        // Atualizar totais na tabela
+        function atualizarTotaisTabela() {
+            const totalValor = dados.despesas.reduce((soma, despesa) => soma + despesa.valor, 0);
+            const totalPago = dados.despesas
+                .filter(despesa => despesa.pago)
+                .reduce((soma, despesa) => soma + despesa.valor, 0);
+            const totalPendente = totalValor - totalPago;
+            
+            document.getElementById('total-valor').textContent = `R$ ${totalValor.toFixed(2)}`;
+            document.getElementById('total-pago').textContent = `Pago: R$ ${totalPago.toFixed(2)}`;
+            document.getElementById('total-pendente').textContent = `Pendente: R$ ${totalPendente.toFixed(2)}`;
+        }
+
+        // Atualizar resumo financeiro
+        function atualizarResumo() {
+            // Atualizar renda
+            document.getElementById('renda-mensal').textContent = `R$ ${dados.renda.toFixed(2)}`;
+            
+            // Calcular totais de despesas
+            const totalDespesas = dados.despesas.reduce((soma, despesa) => soma + despesa.valor, 0);
+            const totalPendente = dados.despesas
+                .filter(despesa => !despesa.pago)
+                .reduce((soma, despesa) => soma + despesa.valor, 0);
+            
+            // Calcular saldo atual
+            const saldoAtual = dados.renda - totalDespesas;
+            
+            // Atualizar elementos do resumo
+            document.getElementById('saldo-atual').textContent = `R$ ${saldoAtual.toFixed(2)}`;
+            document.getElementById('despesas-totais').textContent = `R$ ${totalDespesas.toFixed(2)}`;
+            document.getElementById('despesas-pendentes').textContent = `R$ ${totalPendente.toFixed(2)}`;
+            
+            // Atualizar cor do saldo (verde se positivo, vermelho se negativo)
+            const saldoElement = document.getElementById('saldo-atual');
+            if (saldoAtual >= 0) {
+                saldoElement.style.color = '#ffffff';
+            } else {
+                saldoElement.style.color = '#ffcccc';
+            }
+        }
+
+        // Formatar data para exibição
+        function formatarData(dataString) {
+            const data = new Date(dataString);
+            return data.toLocaleDateString('pt-BR');
+        }
+
+        // Salvar dados no localStorage
+        function salvarDados() {
+            localStorage.setItem('controleGastos', JSON.stringify(dados));
+        }
+
+        // Adicionar algumas despesas de exemplo se não houver dados
+        if (dados.despesas.length === 0 && dados.renda === 0) {
+            dados.renda = 3500;
+            dados.despesas = [
+                {
+                    id: 1,
+                    nome: "Aluguel",
+                    valor: 1200,
+                    categoria: "Moradia",
+                    pago: true,
+                    dataCriacao: new Date().toISOString().split('T')[0],
+                    dataVencimento: "2023-10-05"
+                },
+                {
+                    id: 2,
+                    nome: "Supermercado",
+                    valor: 450,
+                    categoria: "Alimentação",
+                    pago: false,
+                    dataCriacao: new Date().toISOString().split('T')[0],
+                    dataVencimento: "2023-10-12"
+                },
+                {
+                    id: 3,
+                    nome: "Transporte",
+                    valor: 180,
+                    categoria: "Transporte",
+                    pago: false,
+                    dataCriacao: new Date().toISOString().split('T')[0],
+                    dataVencimento: "2023-10-08"
+                },
+                {
+                    id: 4,
+                    nome: "Academia",
+                    valor: 90,
+                    categoria: "Saúde",
+                    pago: true,
+                    dataCriacao: new Date().toISOString().split('T')[0],
+                    dataVencimento: "2023-10-03"
+                }
+            ];
+            
+            salvarDados();
+            atualizarResumo();
+            renderizarDespesas();
+        }
+    </script>
+</body>
+</html>
